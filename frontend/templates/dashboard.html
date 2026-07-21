@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <p id="loading-text">Processing...</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <nav class="top-nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Next Month Forecast</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/about">About Project</a>
+      </nav>
+
+      <div class="hero">
+        <h1>Dashboard</h1>
+        <p>Overview of key business numbers for garment operations.</p>
+      </div>
+
+      <!-- Alert Messages -->
+      {% if error_msg %}
+      <div class="alert alert-error">
+        <strong>⚠️ Error:</strong> {{ error_msg }}
+      </div>
+      {% endif %}
+
+      {% if upload_success %}
+      <div class="alert alert-success">
+        <strong>✅ Success:</strong> CSV Dataset uploaded and validated successfully! Model auto-training complete.
+      </div>
+      {% endif %}
+
+      {% if train_success and metrics %}
+      <div class="alert alert-metrics">
+        <h3>🎉 Model Trained Successfully!</h3>
+        <p>The model was trained on the uploaded dataset using <strong>{{ metrics.model_name }}</strong>.</p>
+        <div class="metrics-grid">
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+            <span class="metric-val-title">R² Score</span>
+            <span class="metric-val-text">{{ metrics.r2_score }}</span>
+            <p class="metric-desc">Shows how well the model explains sales patterns.</p>
+          </div>
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+            <span class="metric-val-title">Mean Absolute Error (MAE)</span>
+            <span class="metric-val-text">{{ metrics.mae | format_num }}</span>
+            <p class="metric-desc">Shows the average prediction error.</p>
+          </div>
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+            <span class="metric-val-title">Root Mean Squared Error (RMSE)</span>
+            <span class="metric-val-text">{{ metrics.rmse | format_num }}</span>
+            <p class="metric-desc">Shows prediction error giving more weight to larger errors.</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 5. Statistics Cards Grid -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <h3>Active Dataset</h3>
+          <p class="stat-main-value" style="font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ active_dataset_name }}">
+            {{ active_dataset_name }}
+          </p>
+          <span class="stat-sub-value">{{ num_rows | format_num }} Rows | {{ num_cols }} Columns</span>
+        </div>
+        
+        <div class="card stat-card">
+          <h3>Model Status</h3>
+          <p class="stat-main-value" style="color: {% if model_trained %}var(--success){% else %}var(--warning){% endif %};">
+            {{ "Trained" if model_trained else "Pending" }}
+          </p>
+          <span class="stat-sub-value">
+            {% if model_trained and metrics %}
+              Algorithm: {{ metrics.model_name }}
+            {% else %}
+              Please train the model
+            {% endif %}
+          </span>
+        </div>
+        
+        <div class="card stat-card">
+          <h3>Latest Sales</h3>
+          <p class="stat-main-value">
+            {% if model_trained and forecast_results and forecast_results.previous_month_sales is defined %}
+              {{ forecast_results.previous_month_sales | format_num }} Units
+            {% else %}
+              N/A
+            {% endif %}
+          </p>
+          <span class="stat-sub-value">Latest Month Sales Volume</span>
+        </div>
+        
+        <div class="card stat-card">
+          <h3>Next Month Forecast</h3>
+          <p class="stat-main-value" style="color: var(--primary);">
+            {% if model_trained and forecast_results and forecast_results.predicted_sales is defined %}
+              {{ forecast_results.predicted_sales | format_num }} Units
+            {% else %}
+              N/A
+            {% endif %}
+          </p>
+          <span class="stat-sub-value">Quick Forecast Summary</span>
+        </div>
+        
+        <div class="card stat-card">
+          <h3>Expected Profit</h3>
+          <p class="stat-main-value" style="color: {% if model_trained and forecast_results and forecast_results.expected_profit is not none %}{% if forecast_results.expected_profit >= 0 %}var(--success){% else %}var(--error){% endif %}{% else %}var(--text-secondary){% endif %};">
+            {% if model_trained and forecast_results and forecast_results.expected_profit is not none %}
+              {{ forecast_results.expected_profit | inr }}
+            {% else %}
+              N/A
+            {% endif %}
+          </p>
+          <span class="stat-sub-value">Predicted Next Month Profit</span>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <a href="/predict" class="btn btn-primary btn-large glowing" style="max-width: 400px; margin: 0 auto; text-decoration: none;">
+          ⚡ View Next Month Sales Forecast Results
+        </a>
+      </div>
+
+      <div class="dashboard-sections">
+        <!-- Upload Card -->
+        <div class="card upload-section">
+          <h2>Upload CSV Dataset</h2>
+          <p class="section-desc">Select and upload a custom garment sales CSV dataset to train the forecasting model.</p>
+          <form action="/upload-csv" method="post" enctype="multipart/form-data">
+            <div class="file-drop-zone">
+              <input type="file" name="csv_file" id="csv_file" accept=".csv" required onchange="document.getElementById('file-text-prompt').textContent = this.files[0] ? this.files[0].name : 'Choose CSV file or drag here'" />
+              <label for="csv_file" class="file-label">
+                <span class="file-icon">📁</span>
+                <span class="file-text" id="file-text-prompt">Choose CSV file or drag here</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Upload & Auto-Train</button>
+          </form>
+        </div>
+
+        <!-- Train Model Card -->
+        <div class="card train-section">
+          <h2>Model Training</h2>
+          <p class="section-desc">Train the machine learning forecasting models on the active dataset.</p>
+          <div class="train-control">
+            <div class="dataset-pill">
+              <span class="pill-dot green"></span>
+              <strong>Active File:</strong> {{ active_dataset_name }} ({{ num_rows | format_num }} rows)
+            </div>
+            <form action="/train-model" method="post">
+              <button type="submit" class="btn btn-success btn-large">
+                ⚙️ Train Model Manually
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dataset Preview Table -->
+      <div class="card preview-section">
+        <h2>Active Dataset Preview</h2>
+        <p class="section-desc">Showing the schema and first 5 rows of the active dataset.</p>
+        
+        <div class="schema-tags">
+          <strong>Columns:</strong>
+          {% for col in col_names %}
+          <span class="tag">{{ col }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                {% for col in col_names %}
+                <th>{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in first_five %}
+              <tr>
+                {% for col in col_names %}
+                <td>{{ row[col] }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Show loading overlay on form submissions
+      const uploadForm = document.querySelector('form[action="/upload-csv"]');
+      if (uploadForm) {
+        uploadForm.addEventListener('submit', function() {
+          const overlay = document.getElementById('loading-overlay');
+          const text = document.getElementById('loading-text');
+          text.textContent = 'Training Machine Learning Model...';
+          overlay.style.display = 'flex';
+        });
+      }
+
+      const trainForm = document.querySelector('form[action="/train-model"]');
+      if (trainForm) {
+        trainForm.addEventListener('submit', function() {
+          const overlay = document.getElementById('loading-overlay');
+          const text = document.getElementById('loading-text');
+          text.textContent = 'Training Machine Learning Model...';
+          overlay.style.display = 'flex';
+        });
+      }
+    </script>
+  </body>
+</html>

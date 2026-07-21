@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+env/
+ENV/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Flask/ML artifacts
+backend/temp_dataset.csv
+backend/dataset_metadata.json
+backend/model.pkl

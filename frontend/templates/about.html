@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Project - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="top-nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Next Month Forecast</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/about">About Project</a>
+      </nav>
+
+      <div class="hero">
+        <h1>About FABRIKA</h1>
+        <p>AI/ML-Based Sales Forecasting & Operations Optimization Engine</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 2.5rem; padding: 2rem;">
+        <h2 style="margin: 0 0 1rem 0; color: var(--primary);">System Overview</h2>
+        <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-primary); margin: 0 0 1.5rem 0;">
+          <strong>FABRIKA</strong> is a specialized AI/ML-based sales forecasting system designed specifically for the garment and manufacturing sector. By leveraging historical sales volumes, production metrics, discounts, unit prices, marketing budgets, and cost parameters, FABRIKA builds predictive machine learning pipelines to forecast next month's sales quantities automatically.
+        </p>
+        <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-secondary); margin: 0;">
+          Beyond simple forecasts, the system computes financial estimates (revenue, cost, net profit, profit margin) and translates these forecasts into actionable, data-driven operational recommendations. This helps organizations maintain lean inventories, avoid capacity shortfalls, and maximize profitability.
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom: 2.5rem; padding: 2rem;">
+        <h2 style="margin: 0 0 1.5rem 0; color: #c084fc;">Processing Workflow</h2>
+        <p class="section-desc" style="margin-bottom: 2rem;">
+          The system processes uploaded data end-to-end through a structured, automated machine learning pipeline:
+        </p>
+        
+        <div class="workflow-container">
+          <div class="workflow-step">
+            <div class="step-num">1</div>
+            <div class="step-details">
+              <div class="step-title">CSV Upload & Standardization</div>
+              <div class="step-desc">Accepts custom business spreadsheets and standardizes column aliases and pricing fields case-insensitively.</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">2</div>
+            <div class="step-details">
+              <div class="step-title">Data Preprocessing & Grid Alignment</div>
+              <div class="step-desc">Aggregates records to monthly levels, creates missing grid alignments, and carries forward pricing via forward/backward fills.</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">3</div>
+            <div class="step-details">
+              <div class="step-title">Feature Engineering & Lags</div>
+              <div class="step-desc">Builds lagged parameters (such as previous month sales) and isolates model targets (next month sales).</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">4</div>
+            <div class="step-details">
+              <div class="step-title">Machine Learning Training</div>
+              <div class="step-desc">Trains multiple regression models (Linear Regression, Random Forest, Gradient Boosting) in parallel.</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">5</div>
+            <div class="step-details">
+              <div class="step-title">Model Evaluation & Metrics</div>
+              <div class="step-desc">Selects the best performing model using R² score, Mean Absolute Error (MAE), and Root Mean Squared Error (RMSE).</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">6</div>
+            <div class="step-details">
+              <div class="step-title">Automatic Next Month Sales Forecast</div>
+              <div class="step-desc">Uses the latest month's state to project next month's sales quantity across all active groups.</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">7</div>
+            <div class="step-details">
+              <div class="step-title">Financial Estimation</div>
+              <div class="step-desc">Estimates projected sales change, expected revenue, expected total cost, net profit, and profit margin in Indian Rupees (₹).</div>
+            </div>
+          </div>
+          <div class="workflow-arrow">↓</div>
+          
+          <div class="workflow-step">
+            <div class="step-num">8</div>
+            <div class="step-details">
+              <div class="step-title">Analytics, Visualization & Recommendations</div>
+              <div class="step-desc">Updates all 10 trend charts dynamically and produces operational recommendations (e.g. inventory alerts).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 2rem;">
+        <h2 style="margin: 0 0 1rem 0; color: var(--success);">Technologies & Stack</h2>
+        <p class="section-desc">Built with industry-standard frameworks and statistical tools:</p>
+        
+        <div class="tech-grid">
+          <div class="tech-badge">
+            <span class="tech-dot python"></span>
+            <strong>Python</strong> (Programming Language)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot flask"></span>
+            <strong>Flask</strong> (Backend Web Server)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot pandas"></span>
+            <strong>Pandas</strong> (Data Manipulation)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot numpy"></span>
+            <strong>NumPy</strong> (Numerical Operations)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot sklearn"></span>
+            <strong>Scikit-Learn</strong> (Machine Learning Pipeline)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot joblib"></span>
+            <strong>Joblib</strong> (Model Persistence)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot html"></span>
+            <strong>HTML5</strong> (Structure)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot css"></span>
+            <strong>CSS3</strong> (Layout & Theme)
+          </div>
+          <div class="tech-badge">
+            <span class="tech-dot js"></span>
+            <strong>JavaScript</strong> (Loader & Alerts)
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

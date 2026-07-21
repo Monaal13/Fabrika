@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next Month Forecast - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="top-nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Next Month Forecast</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/about">About Project</a>
+      </nav>
+
+      <div class="hero">
+        <h1>Next Month Sales Forecast</h1>
+        <p>Automated time-series forecasting engine based on the active dataset.</p>
+      </div>
+
+      <!-- Alert Messages -->
+      {% if error_msg %}
+      <div class="alert alert-error">
+        <strong>⚠️ System Note:</strong> {{ error_msg }}
+      </div>
+      <div style="text-align: center; margin-top: 3rem;">
+        <a href="/dashboard" class="btn btn-primary btn-large glowing" style="max-width: 400px; margin: 0 auto; text-decoration: none;">
+          📁 Go to Dashboard to Upload & Train Model
+        </a>
+      </div>
+      {% endif %}
+
+      {% if train_success %}
+      <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+        <strong>🎉 Model Training Complete!</strong> The sales forecasting model has been trained successfully. See the next-month forecast below.
+      </div>
+      {% endif %}
+
+      <!-- SECTION: Forecast Results -->
+      {% if result and result.predicted_sales is defined %}
+      <div class="result-card" style="max-width: 900px; margin: 1.5rem auto 0 auto;">
+        <h2>📊 Forecast Projections</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;">
+          * Automated forecast calculated from the latest month of historical active data.
+        </p>
+        
+        <div class="results-grid">
+          <div class="result-metric-card primary-metric">
+            <span class="metric-title">📈 Predicted Next Month Sales</span>
+            <span class="metric-val">{{ result.predicted_sales | format_num }} units</span>
+            <span style="font-size:0.85rem; color:var(--text-secondary);">Latest Historical: {{ result.previous_month_sales | format_num }} units</span>
+          </div>
+          
+          <div class="result-metric-card secondary-metric">
+            <span class="metric-title">📉 Expected Sales Change</span>
+            <span class="metric-val" style="color: {% if result.sales_change >= 0 %}var(--success){% else %}var(--error){% endif %};">
+              {% if result.sales_change >= 0 %}+{% endif %}{{ result.sales_change | format_num }} units 
+              <span style="font-size:1.1rem; display:block; font-weight:normal;">({% if result.pct_change >= 0 %}+{% endif %}{{ result.pct_change }}%)</span>
+            </span>
+          </div>
+          
+          {% if result.has_revenue and result.expected_revenue is not none %}
+          <div class="result-metric-card tertiary-metric">
+            <span class="metric-title">💰 Expected Revenue</span>
+            <span class="metric-val">{{ result.expected_revenue | inr }}</span>
+          </div>
+          {% endif %}
+ 
+          {% if result.has_cost and result.expected_total_cost is not none %}
+          <div class="result-metric-card">
+            <span class="metric-title">🏷️ Expected Total Cost</span>
+            <span class="metric-val" style="color: #f59e0b;">
+              {{ result.expected_total_cost | inr }}
+            </span>
+          </div>
+ 
+          <div class="result-metric-card">
+            <span class="metric-title">💵 Expected Net Profit</span>
+            <span class="metric-val" style="color: {% if result.expected_profit >= 0 %}var(--success){% else %}var(--error){% endif %};">
+              {{ result.expected_profit | inr }}
+            </span>
+          </div>
+ 
+          <div class="result-metric-card">
+            <span class="metric-title">📉 Expected Profit Margin</span>
+            <span class="metric-val" style="color: {% if result.profit_margin >= 0 %}var(--success){% else %}var(--error){% endif %};">
+              {{ result.profit_margin }}%
+            </span>
+          </div>
+          {% endif %}
+        </div>
+ 
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--panel-border); padding-top: 1.5rem;">
+          <h3 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">🧠 Forecast Insight</h3>
+          <p style="margin: 0 0 1rem 0; color: var(--text-secondary); line-height: 1.6;">
+            {{ result.prediction_insight or result.change_text }}
+          </p>
+          {% if result.top_features %}
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-top:0.5rem;">
+            <span style="font-size:0.85rem; color:var(--text-secondary);">Key Model Drivers:</span>
+            {% for feat in result.top_features %}
+            <span class="tag" style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.3); color: #ddd6fe;">
+              {{ feat.feature | replace('_', ' ') | title }} ({{ (feat.importance * 100)|round(1) }}%)
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+ 
+        {% if result.recommendations %}
+        <div class="result-suggestion" style="margin-top: 1.5rem;">
+          <strong>💡 Business Recommendations:</strong>
+          <ul style="margin: 0.5rem 0 0.5rem 0; padding-left: 1.2rem; color: var(--text-primary);">
+            {% for rec in result.recommendations %}
+            <li style="margin-bottom: 0.4rem;">{{ rec }}</li>
+            {% endfor %}
+          </ul>
+          <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: 0.5rem; font-style: italic;">
+            * Note: Recommendations are business suggestions based on statistical trends and do not guarantee future commercial outcomes.
+          </span>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+ 
+      <!-- Model Performance Section -->
+      {% if model_metrics %}
+      <div class="card model-performance-card" style="max-width: 900px; margin: 2rem auto 0 auto;">
+        <h2>⚙️ Model Performance & Accuracy</h2>
+        <p class="section-desc">
+          These statistics evaluate validation accuracy on chronological historical holdouts.
+        </p>
+        
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-val-title">Best Model Name</span>
+            <span class="metric-val-text" style="color: #60a5fa;">{{ model_metrics.model_name }}</span>
+            <p class="metric-desc">Algorithm that best captures sales patterns in your dataset.</p>
+          </div>
+          
+          <div class="metric-card">
+            <span class="metric-val-title">R² Score</span>
+            <span class="metric-val-text" style="color: #c084fc;">{{ model_metrics.r2_score }}</span>
+            <p class="metric-desc">Shows how well the model explains sales patterns (confidence level).</p>
+          </div>
+          
+          <div class="metric-card">
+            <span class="metric-val-title">MAE (Units)</span>
+            <span class="metric-val-text" style="color: #8b5cf6;">{{ model_metrics.mae | format_num }}</span>
+            <p class="metric-desc">Mean Absolute Error shows the average prediction error.</p>
+          </div>
+          
+          <div class="metric-card">
+            <span class="metric-val-title">RMSE (Units)</span>
+            <span class="metric-val-text" style="color: #3b82f6;">{{ model_metrics.rmse | format_num }}</span>
+            <p class="metric-desc">Root Mean Squared Error shows prediction error while giving more weight to larger errors.</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

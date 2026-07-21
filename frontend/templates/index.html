@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="top-nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Next Month Forecast</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/about">About Project</a>
+      </nav>
+
+      <div class="hero">
+        <h1>FABRIKA</h1>
+        <p>AI-powered garment sales forecasting for smarter manufacturing decisions.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Forecast Demand</h3>
+          <p>Predict product sales using business and cost inputs.</p>
+        </div>
+        <div class="card">
+          <h3>Review Business Performance</h3>
+          <p>Track sales trends, inventory, and category performance.</p>
+        </div>
+        <div class="card">
+          <h3>Support Planning</h3>
+          <p>Make better choices for production, inventory, and marketing.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

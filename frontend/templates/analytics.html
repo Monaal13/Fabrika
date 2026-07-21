@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analytics & Visualizations - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <nav class="top-nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict">Next Month Forecast</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/about">About Project</a>
+      </nav>
+
+      <div class="hero" style="margin-bottom: 2rem;">
+        <h1>Analytics Dashboard</h1>
+        <p>Real-time analytics driven directly by your uploaded CSV dataset.</p>
+      </div>
+
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 2rem; margin-bottom: 2.5rem;">
+        <!-- 1. Monthly Sales Trend -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">1. Monthly Sales Trend</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-monthlySales">
+            <canvas id="monthlySalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Sales Growth Trend -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">2. Sales Growth Trend (%)</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-growth">
+            <canvas id="growthChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Revenue Trend -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">3. Revenue Trend (₹)</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-revenueTrend">
+            <canvas id="revenueTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. Profit Trend -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">4. Profit Trend (₹)</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-profitTrend">
+            <canvas id="profitTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 5. Production Quantity vs Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">5. Production Quantity vs Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-productionVsSales">
+            <canvas id="productionVsSalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 6. Marketing Budget vs Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">6. Marketing Budget vs Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-marketingVsSales">
+            <canvas id="marketingVsSalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 7. Product-wise Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">7. Product-wise Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-productSales">
+            <canvas id="productSalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 8. Category-wise Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">8. Category-wise Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-categorySales">
+            <canvas id="categorySalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 9. Actual Historical Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">9. Actual Historical Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-actualVsPred">
+            <canvas id="actualVsPredChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 10. Forecasted Next Month Sales -->
+        <div class="card" style="padding: 1.5rem 2rem;">
+          <h3 style="margin-bottom: 1rem; color: var(--text-primary);">10. Forecasted Next Month Sales</h3>
+          <div style="position: relative; height: 280px; width: 100%; display: flex; align-items: center; justify-content: center;" id="container-salesForecast">
+            <canvas id="salesForecastChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart Configuration Script -->
+    <script>
+      const chartData = {{ chart_data | tojson }};
+
+      Chart.defaults.color = '#9ca3af';
+      Chart.defaults.font.family = "'Outfit', sans-serif";
+      
+      const gridOptions = { color: 'rgba(255, 255, 255, 0.05)', drawTicks: false };
+      const xGridOptions = { display: false };
+
+      function getGradient(ctx, colorStart, colorEnd) {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+        gradient.addColorStop(0, colorStart);
+        gradient.addColorStop(1, colorEnd);
+        return gradient;
+      }
+
+      function showFallback(containerId, message) {
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = `<div style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; padding: 2rem; border: 1px dashed var(--panel-border); border-radius: 8px; width: 100%;">⚠️ ${message}</div>`;
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        // 1. Monthly Sales
+        if (chartData.monthly_sales && chartData.monthly_sales.available) {
+          const ctx = document.getElementById('monthlySalesChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: chartData.monthly_sales.labels,
+              datasets: [{
+                label: 'Sales Volume',
+                data: chartData.monthly_sales.values,
+                backgroundColor: getGradient(ctx, 'rgba(59, 130, 246, 0.85)', 'rgba(59, 130, 246, 0.2)'),
+                borderColor: '#3b82f6',
+                borderWidth: 1.5,
+                borderRadius: 6
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-monthlySales', 'Data not available for this analysis.');
+        }
+
+        // 2. Sales Growth
+        if (chartData.monthly_growth && chartData.monthly_growth.available) {
+          const ctx = document.getElementById('growthChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: chartData.monthly_growth.labels,
+              datasets: [{
+                label: 'Growth Rate (%)',
+                data: chartData.monthly_growth.values,
+                borderColor: '#f59e0b',
+                backgroundColor: getGradient(ctx, 'rgba(245, 158, 11, 0.2)', 'rgba(245, 158, 11, 0)'),
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-growth', 'Data not available for this analysis.');
+        }
+
+        // 3. Revenue Trend
+        if (chartData.revenue_trend && chartData.revenue_trend.available) {
+          const ctx = document.getElementById('revenueTrendChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: chartData.revenue_trend.labels,
+              datasets: [{
+                label: 'Revenue (₹)',
+                data: chartData.revenue_trend.values,
+                borderColor: '#3b82f6',
+                backgroundColor: getGradient(ctx, 'rgba(59, 130, 246, 0.25)', 'rgba(59, 130, 246, 0)'),
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-revenueTrend', 'Data not available for this analysis.');
+        }
+
+        // 4. Profit Trend
+        if (chartData.profit_trend && chartData.profit_trend.available) {
+          const ctx = document.getElementById('profitTrendChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: chartData.profit_trend.labels,
+              datasets: [{
+                label: 'Net Profit (₹)',
+                data: chartData.profit_trend.values,
+                borderColor: '#10b981',
+                backgroundColor: getGradient(ctx, 'rgba(16, 185, 129, 0.25)', 'rgba(16, 185, 129, 0)'),
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-profitTrend', 'Data not available for this analysis.');
+        }
+
+        // 5. Production Quantity vs Sales
+        if (chartData.production_vs_sales && chartData.production_vs_sales.available) {
+          const ctx = document.getElementById('productionVsSalesChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: chartData.production_vs_sales.labels,
+              datasets: [
+                { label: 'Production Qty', data: chartData.production_vs_sales.production, backgroundColor: 'rgba(245, 158, 11, 0.7)', borderRadius: 4 },
+                { label: 'Sales Volume', data: chartData.production_vs_sales.sales, backgroundColor: 'rgba(59, 130, 246, 0.7)', borderRadius: 4 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-productionVsSales', 'Data not available for this analysis.');
+        }
+
+        // 6. Marketing Budget vs Sales
+        if (chartData.marketing_vs_sales && chartData.marketing_vs_sales.available) {
+          const ctx = document.getElementById('marketingVsSalesChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: chartData.marketing_vs_sales.labels,
+              datasets: [
+                { label: 'Marketing Budget (₹)', data: chartData.marketing_vs_sales.marketing, backgroundColor: 'rgba(139, 92, 246, 0.7)', borderRadius: 4, yAxisID: 'y1' },
+                { label: 'Sales Volume', data: chartData.marketing_vs_sales.sales, backgroundColor: 'rgba(16, 185, 129, 0.7)', borderRadius: 4, yAxisID: 'y' }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } },
+              scales: {
+                x: { grid: xGridOptions },
+                y: { type: 'linear', position: 'left', grid: gridOptions },
+                y1: { type: 'linear', position: 'right', grid: { display: false } }
+              }
+            }
+          });
+        } else {
+          showFallback('container-marketingVsSales', 'Data not available for this analysis.');
+        }
+
+        // 7. Product-wise Sales
+        if (chartData.product_sales && chartData.product_sales.available) {
+          const ctx = document.getElementById('productSalesChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: chartData.product_sales.labels,
+              datasets: [{
+                label: 'Total Sales',
+                data: chartData.product_sales.values,
+                backgroundColor: getGradient(ctx, 'rgba(14, 165, 233, 0.8)', 'rgba(14, 165, 233, 0.2)'),
+                borderColor: '#0ea5e9',
+                borderWidth: 1.5,
+                borderRadius: 6
+              }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: gridOptions }, y: { grid: xGridOptions } } }
+          });
+        } else {
+          showFallback('container-productSales', 'Data not available for this analysis.');
+        }
+
+        // 8. Category-wise Sales
+        if (chartData.category_sales && chartData.category_sales.available) {
+          const ctx = document.getElementById('categorySalesChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: chartData.category_sales.labels,
+              datasets: [{
+                label: 'Total Sales',
+                data: chartData.category_sales.values,
+                backgroundColor: getGradient(ctx, 'rgba(236, 72, 153, 0.8)', 'rgba(236, 72, 153, 0.2)'),
+                borderColor: '#ec4899',
+                borderWidth: 1.5,
+                borderRadius: 6
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-categorySales', 'Data not available for this analysis.');
+        }
+
+        // 9. Actual vs Predicted
+        if (chartData.actual_vs_pred && chartData.actual_vs_pred.available) {
+          const ctx = document.getElementById('actualVsPredChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: chartData.actual_vs_pred.labels,
+              datasets: [
+                { label: 'Actual Sales', data: chartData.actual_vs_pred.actual, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.05)', borderWidth: 3, tension: 0.3, fill: true },
+                { label: 'Predicted Sales', data: chartData.actual_vs_pred.predicted, borderColor: '#8b5cf6', backgroundColor: 'transparent', borderWidth: 2.5, borderDash: [5, 5], tension: 0.3 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-actualVsPred', 'Data not available for this analysis.');
+        }
+
+        // 10. Next Month Sales Forecast
+        if (chartData.sales_forecast && chartData.sales_forecast.available) {
+          const ctx = document.getElementById('salesForecastChart').getContext('2d');
+          const labels = chartData.sales_forecast.labels;
+          const values = chartData.sales_forecast.values;
+
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Sales Volume',
+                data: values,
+                borderColor: '#8b5cf6',
+                backgroundColor: getGradient(ctx, 'rgba(139, 92, 246, 0.2)', 'rgba(139, 92, 246, 0)'),
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                segment: {
+                  borderDash: ctx => ctx.p1DataIndex >= labels.length - 2 ? [6, 6] : undefined,
+                  borderColor: ctx => ctx.p1DataIndex >= labels.length - 2 ? '#ef4444' : undefined
+                }
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: xGridOptions }, y: { grid: gridOptions } } }
+          });
+        } else {
+          showFallback('container-salesForecast', 'Data not available for this analysis.');
+        }
+      });
+    </script>
+  </body>
+</html>
