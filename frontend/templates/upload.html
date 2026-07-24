@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload Dataset - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <p id="loading-text">Uploading Dataset...</p>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sticky Header & Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-container">
+        <a href="/dashboard" class="brand-link">
+          <div class="brand-logo-icon">
+            <svg width="36" height="36" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="34" height="34" rx="9" fill="url(#brand_grad_bg)"/>
+              <path d="M9 24L15 17L19 21L25 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="25" cy="11" r="2.5" fill="#38bdf8"/>
+              <circle cx="9" cy="24" r="2" fill="white"/>
+              <circle cx="15" cy="17" r="2" fill="white"/>
+              <circle cx="19" cy="21" r="2" fill="white"/>
+              <path d="M23 7L24.2 9.8L27 11L24.2 12.2L23 15L21.8 12.2L19 11L21.8 9.8L23 7Z" fill="url(#sparkle_grad)" opacity="0.95"/>
+              <defs>
+                <linearGradient id="brand_grad_bg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3b82f6"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="sparkle_grad" x1="19" y1="7" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-group">
+            <span class="brand-title">FABRIKA</span>
+            <span class="brand-subtitle">AI SALES PREDICTION</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="top-nav" id="top-nav">
+          <a href="/dashboard" class="nav-item" data-nav="dashboard">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/upload" class="nav-item active" data-nav="upload">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Dataset</span>
+          </a>
+          <a href="/train" class="nav-item" data-nav="training">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Model Training</span>
+          </a>
+          <a href="/predict" class="nav-item" data-nav="predict">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Next Month Forecast</span>
+          </a>
+          <a href="/analytics" class="nav-item" data-nav="analytics">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="/about" class="nav-item" data-nav="about">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Hero Section -->
+      <div class="hero">
+        <div class="hero-badge">📁 Data Management</div>
+        <h1>UPLOAD YOUR SALES DATASET</h1>
+        <p>Drag & drop your CSV file below to update historical sales data and automatically train AI models.</p>
+      </div>
+
+      <!-- Alert Messages -->
+      {% if error_msg %}
+      <div class="alert alert-error">
+        <strong>⚠️ Error:</strong> {{ error_msg }}
+      </div>
+      {% endif %}
+
+      {% if upload_success %}
+      <div class="alert alert-success">
+        <strong>✓ Dataset Successfully Uploaded:</strong> The CSV dataset has been validated, saved, and processed!
+      </div>
+      {% endif %}
+
+      <!-- Upload Drop Zone Card -->
+      <div class="card upload-card" style="max-width: 850px; margin: 0 auto 2.5rem auto; padding: 2.5rem;">
+        <form action="/upload-csv" method="post" enctype="multipart/form-data" id="upload-form">
+          <div class="file-drop-zone" id="drop-zone">
+            <input type="file" name="csv_file" id="csv_file" accept=".csv" required />
+            <div class="file-label">
+              <span class="file-icon" style="font-size: 3.5rem;">📤</span>
+              <h3 style="margin: 0.5rem 0 0.2rem 0; color: var(--text-primary);">UPLOAD YOUR SALES DATASET</h3>
+              <p class="file-text" style="margin: 0; color: var(--text-secondary);">
+                Drag & Drop your CSV file here or click to browse
+              </p>
+              <button type="button" class="btn btn-primary" style="margin-top: 1rem;" onclick="document.getElementById('csv_file').click();">
+                📁 Browse CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- File Info Selection Box (Hidden initially until file selected) -->
+          <div id="file-info-box" class="file-info-box" style="display: none; margin-top: 1.5rem;">
+            <div class="file-info-header">
+              <span style="color: var(--success); font-weight: 600; font-size: 1.05rem;">✓ File Selected</span>
+              <span id="file-size-badge" class="tag" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0;">0 KB</span>
+            </div>
+            <div id="file-name-text" style="font-weight: 600; margin-top: 0.4rem; color: var(--text-primary); font-family: monospace;">
+              filename.csv
+            </div>
+          </div>
+
+          <button type="submit" id="upload-btn" class="btn btn-success btn-large" style="margin-top: 1.5rem; width: 100%;">
+            ⚡ Upload & Train Model
+          </button>
+        </form>
+      </div>
+
+      <!-- Active Dataset Summary Cards -->
+      <div class="stats-grid" style="max-width: 850px; margin: 0 auto 2.5rem auto;">
+        <div class="card stat-card">
+          <h3>Active File</h3>
+          <p class="stat-main-value" style="font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ active_dataset_name }}">
+            {{ active_dataset_name }}
+          </p>
+          <span class="stat-sub-value">Current Active CSV</span>
+        </div>
+
+        <div class="card stat-card">
+          <h3>Total Rows</h3>
+          <p class="stat-main-value" style="color: var(--primary);">
+            {{ num_rows | format_num }}
+          </p>
+          <span class="stat-sub-value">Cleaned Data Records</span>
+        </div>
+
+        <div class="card stat-card">
+          <h3>Total Columns</h3>
+          <p class="stat-main-value" style="color: #c084fc;">
+            {{ num_cols }}
+          </p>
+          <span class="stat-sub-value">Schema Attributes</span>
+        </div>
+
+        <div class="card stat-card">
+          <h3>Dataset Status</h3>
+          <p class="stat-main-value" style="font-size: 1.25rem; color: {% if model_trained %}var(--success){% else %}var(--warning){% endif %};">
+            {% if model_trained %}Ready for Forecast{% else %}Needs Model Training{% endif %}
+          </p>
+          <span class="stat-sub-value">System Status</span>
+        </div>
+      </div>
+
+      <!-- Dataset Schema & Table Preview -->
+      <div class="card preview-section" style="max-width: 1000px; margin: 0 auto 2.5rem auto; padding: 2rem;">
+        <h2 style="margin: 0 0 0.5rem 0;">Dataset Preview</h2>
+        <p class="section-desc">Showing schema structure and first 5–10 rows of active dataset.</p>
+
+        <div class="schema-tags" style="margin-bottom: 1.5rem;">
+          <strong style="color: var(--text-secondary); margin-right: 0.5rem;">Schema Columns:</strong>
+          {% for col in col_names %}
+          <span class="tag">{{ col }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                {% for col in col_names %}
+                <th>{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in first_five %}
+              <tr>
+                {% for col in col_names %}
+                <td>{{ row[col] }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+      // Live File Selection preview script
+      const fileInput = document.getElementById('csv_file');
+      const fileInfoBox = document.getElementById('file-info-box');
+      const fileNameText = document.getElementById('file-name-text');
+      const fileSizeBadge = document.getElementById('file-size-badge');
+
+      if (fileInput) {
+        fileInput.addEventListener('change', function() {
+          if (this.files && this.files[0]) {
+            const file = this.files[0];
+            fileNameText.textContent = file.name;
+            const kb = (file.size / 1024).toFixed(1);
+            fileSizeBadge.textContent = kb > 1024 ? (kb / 1024).toFixed(2) + ' MB' : kb + ' KB';
+            fileInfoBox.style.display = 'block';
+          }
+        });
+      }
+
+      // Drag & drop drop-zone visual highlight
+      const dropZone = document.getElementById('drop-zone');
+      if (dropZone && fileInput) {
+        ['dragenter', 'dragover'].forEach(eventName => {
+          dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('drag-over');
+          }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+          dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('drag-over');
+          }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+          const dt = e.dataTransfer;
+          const files = dt.files;
+          if (files && files.length > 0) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+          }
+        });
+      }
+
+      // Show loader on upload submit
+      const uploadForm = document.getElementById('upload-form');
+      if (uploadForm) {
+        uploadForm.addEventListener('submit', function() {
+          const overlay = document.getElementById('loading-overlay');
+          const text = document.getElementById('loading-text');
+          text.textContent = 'Uploading & Processing Dataset...';
+          overlay.style.display = 'flex';
+          document.getElementById('upload-btn').disabled = true;
+        });
+      }
+    </script>
+  </body>
+</html>

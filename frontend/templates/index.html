@@ -3,37 +3,109 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FABRIKA</title>
+    <title>FABRIKA - AI Sales Prediction</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
-    <div class="container">
-      <nav class="top-nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/predict">Next Month Forecast</a>
-        <a href="/analytics">Analytics</a>
-        <a href="/about">About Project</a>
-      </nav>
+    <!-- Sticky Header & Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-container">
+        <a href="/dashboard" class="brand-link">
+          <div class="brand-logo-icon">
+            <svg width="36" height="36" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="34" height="34" rx="9" fill="url(#brand_grad_bg)"/>
+              <path d="M9 24L15 17L19 21L25 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="25" cy="11" r="2.5" fill="#38bdf8"/>
+              <circle cx="9" cy="24" r="2" fill="white"/>
+              <circle cx="15" cy="17" r="2" fill="white"/>
+              <circle cx="19" cy="21" r="2" fill="white"/>
+              <path d="M23 7L24.2 9.8L27 11L24.2 12.2L23 15L21.8 12.2L19 11L21.8 9.8L23 7Z" fill="url(#sparkle_grad)" opacity="0.95"/>
+              <defs>
+                <linearGradient id="brand_grad_bg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3b82f6"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="sparkle_grad" x1="19" y1="7" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-group">
+            <span class="brand-title">FABRIKA</span>
+            <span class="brand-subtitle">AI SALES PREDICTION</span>
+          </div>
+        </a>
 
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="top-nav" id="top-nav">
+          <a href="/dashboard" class="nav-item" data-nav="dashboard">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/upload" class="nav-item" data-nav="upload">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Dataset</span>
+          </a>
+          <a href="/train" class="nav-item" data-nav="training">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Model Training</span>
+          </a>
+          <a href="/predict" class="nav-item" data-nav="predict">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Next Month Forecast</span>
+          </a>
+          <a href="/analytics" class="nav-item" data-nav="analytics">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="/about" class="nav-item" data-nav="about">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
       <div class="hero">
-        <h1>FABRIKA</h1>
-        <p>AI-powered garment sales forecasting for smarter manufacturing decisions.</p>
+        <div class="hero-badge">✦ Intelligence Platform</div>
+        <h1>WELCOME TO FABRIKA</h1>
+        <h2 style="font-size: 1.5rem; color: #a855f7; margin: -0.5rem 0 1rem 0; font-weight: 600;">AI-POWERED SALES PREDICTION</h2>
+        <p>"Turn historical sales data into smarter next-month business decisions."</p>
+        <div class="hero-actions">
+          <a href="/upload" class="btn btn-primary">📁 Upload Dataset</a>
+          <a href="/predict" class="btn btn-success">📈 View Next Month Forecast</a>
+        </div>
       </div>
 
       <div class="grid">
         <div class="card">
           <h3>Forecast Demand</h3>
-          <p>Predict product sales using business and cost inputs.</p>
+          <p style="font-size: 1rem; color: var(--text-secondary); font-weight: normal; margin-top: 0.5rem;">
+            Predict product sales using business and cost inputs.
+          </p>
         </div>
         <div class="card">
           <h3>Review Business Performance</h3>
-          <p>Track sales trends, inventory, and category performance.</p>
+          <p style="font-size: 1rem; color: var(--text-secondary); font-weight: normal; margin-top: 0.5rem;">
+            Track sales trends, inventory, and category performance.
+          </p>
         </div>
         <div class="card">
           <h3>Support Planning</h3>
-          <p>Make better choices for production, inventory, and marketing.</p>
+          <p style="font-size: 1rem; color: var(--text-secondary); font-weight: normal; margin-top: 0.5rem;">
+            Make better choices for production, inventory, and marketing.
+          </p>
         </div>
       </div>
     </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
   </body>
 </html>

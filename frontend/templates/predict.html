@@ -5,161 +5,530 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Next Month Forecast - FABRIKA</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <!-- Chart.js CDN for Forecast Trend Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
-    <div class="container">
-      <nav class="top-nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/predict">Next Month Forecast</a>
-        <a href="/analytics">Analytics</a>
-        <a href="/about">About Project</a>
-      </nav>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
 
-      <div class="hero">
-        <h1>Next Month Sales Forecast</h1>
-        <p>Automated time-series forecasting engine based on the active dataset.</p>
+    <!-- Sticky Header & Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-container">
+        <a href="/dashboard" class="brand-link">
+          <div class="brand-logo-icon">
+            <svg width="36" height="36" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="34" height="34" rx="9" fill="url(#brand_grad_bg)"/>
+              <path d="M9 24L15 17L19 21L25 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="25" cy="11" r="2.5" fill="#38bdf8"/>
+              <circle cx="9" cy="24" r="2" fill="white"/>
+              <circle cx="15" cy="17" r="2" fill="white"/>
+              <circle cx="19" cy="21" r="2" fill="white"/>
+              <path d="M23 7L24.2 9.8L27 11L24.2 12.2L23 15L21.8 12.2L19 11L21.8 9.8L23 7Z" fill="url(#sparkle_grad)" opacity="0.95"/>
+              <defs>
+                <linearGradient id="brand_grad_bg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3b82f6"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="sparkle_grad" x1="19" y1="7" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-group">
+            <span class="brand-title">FABRIKA</span>
+            <span class="brand-subtitle">AI SALES PREDICTION</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="top-nav" id="top-nav">
+          <a href="/dashboard" class="nav-item" data-nav="dashboard">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/upload" class="nav-item" data-nav="upload">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Dataset</span>
+          </a>
+          <a href="/train" class="nav-item" data-nav="training">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Model Training</span>
+          </a>
+          <a href="/predict" class="nav-item active" data-nav="predict">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Next Month Forecast</span>
+          </a>
+          <a href="/analytics" class="nav-item" data-nav="analytics">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="/about" class="nav-item" data-nav="about">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Top Page Header -->
+      <div class="hero" style="margin-bottom: 2rem;">
+        <div class="hero-badge">📈 AI SALES FORECAST</div>
+        <h1>NEXT MONTH SALES PREDICTION</h1>
+        <p>"Based on historical sales patterns from your uploaded dataset."</p>
       </div>
 
       <!-- Alert Messages -->
       {% if error_msg %}
-      <div class="alert alert-error">
+      <div class="alert alert-error" style="max-width: 950px; margin: 0 auto 2rem auto;">
         <strong>⚠️ System Note:</strong> {{ error_msg }}
       </div>
-      <div style="text-align: center; margin-top: 3rem;">
-        <a href="/dashboard" class="btn btn-primary btn-large glowing" style="max-width: 400px; margin: 0 auto; text-decoration: none;">
-          📁 Go to Dashboard to Upload & Train Model
+      <div style="text-align: center; margin: 2rem 0;">
+        <a href="/upload" class="btn btn-primary btn-large glowing" style="max-width: 420px; margin: 0 auto; text-decoration: none;">
+          📁 Go to Dataset Upload to Train Model
         </a>
       </div>
       {% endif %}
 
       {% if train_success %}
-      <div class="alert alert-success" style="margin-bottom: 1.5rem;">
-        <strong>🎉 Model Training Complete!</strong> The sales forecasting model has been trained successfully. See the next-month forecast below.
+      <div class="alert alert-success" style="max-width: 950px; margin: 0 auto 1.5rem auto;">
+        <strong>✓ Forecast Generated Successfully:</strong> Trained model predictions evaluated on active historical dataset.
       </div>
       {% endif %}
 
-      <!-- SECTION: Forecast Results -->
       {% if result and result.predicted_sales is defined %}
-      <div class="result-card" style="max-width: 900px; margin: 1.5rem auto 0 auto;">
-        <h2>📊 Forecast Projections</h2>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: -1rem; margin-bottom: 1.5rem;">
-          * Automated forecast calculated from the latest month of historical active data.
-        </p>
+      <!-- 1. Central Forecast Showcase Card -->
+      <div class="card central-forecast-card" style="max-width: 950px; margin: 0 auto 2rem auto; padding: 2.5rem; text-align: center;">
+        <span class="badge-tag" style="background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.3); color: #c084fc; padding: 0.4rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;">
+          PREDICTED NEXT MONTH SALES
+        </span>
         
-        <div class="results-grid">
-          <div class="result-metric-card primary-metric">
-            <span class="metric-title">📈 Predicted Next Month Sales</span>
-            <span class="metric-val">{{ result.predicted_sales | format_num }} units</span>
-            <span style="font-size:0.85rem; color:var(--text-secondary);">Latest Historical: {{ result.previous_month_sales | format_num }} units</span>
+        <div class="central-forecast-number" style="font-size: 4rem; font-weight: 800; margin: 1.2rem 0 0.5rem 0; background: linear-gradient(135deg, #ffffff 0%, #60a5fa 50%, #c084fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 25px rgba(96, 165, 250, 0.3));">
+          {{ result.predicted_sales | format_num }} Units
+        </div>
+
+        <!-- Directional Change Indicator Badge -->
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.2rem; border-radius: 20px; font-weight: 700; font-size: 1rem; margin-bottom: 2rem; background: {% if result.sales_change > 0 %}rgba(16, 185, 129, 0.15){% elif result.sales_change < 0 %}rgba(239, 68, 68, 0.15){% else %}rgba(245, 158, 11, 0.15){% endif %}; border: 1px solid {% if result.sales_change > 0 %}rgba(16, 185, 129, 0.3){% elif result.sales_change < 0 %}rgba(239, 68, 68, 0.3){% else %}rgba(245, 158, 11, 0.3){% endif %}; color: {% if result.sales_change > 0 %}var(--success){% elif result.sales_change < 0 %}var(--error){% else %}var(--warning){% endif %};">
+          {% if result.sales_change > 0 %}
+            ↑ Expected Increase (+{{ result.sales_change | format_num }} Units / +{{ result.pct_change }}%)
+          {% elif result.sales_change < 0 %}
+            ↓ Expected Decrease ({{ result.sales_change | format_num }} Units / {{ result.pct_change }}%)
+          {% else %}
+            → Expected Stable (0 Units / 0%)
+          {% endif %}
+        </div>
+
+        <!-- 3 Smaller Context Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 0.5rem;">
+          <div class="result-metric-card" style="text-align: left;">
+            <span class="metric-title">LATEST SALES</span>
+            <span class="metric-val" style="color: var(--text-primary);">{{ result.previous_month_sales | format_num }} Units</span>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Latest Month Historical Volume</span>
           </div>
-          
-          <div class="result-metric-card secondary-metric">
-            <span class="metric-title">📉 Expected Sales Change</span>
+
+          <div class="result-metric-card" style="text-align: left;">
+            <span class="metric-title">EXPECTED CHANGE</span>
             <span class="metric-val" style="color: {% if result.sales_change >= 0 %}var(--success){% else %}var(--error){% endif %};">
-              {% if result.sales_change >= 0 %}+{% endif %}{{ result.sales_change | format_num }} units 
-              <span style="font-size:1.1rem; display:block; font-weight:normal;">({% if result.pct_change >= 0 %}+{% endif %}{{ result.pct_change }}%)</span>
+              {% if result.sales_change >= 0 %}+{% endif %}{{ result.sales_change | format_num }} Units
             </span>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Volume Deviation</span>
           </div>
-          
-          {% if result.has_revenue and result.expected_revenue is not none %}
-          <div class="result-metric-card tertiary-metric">
-            <span class="metric-title">💰 Expected Revenue</span>
-            <span class="metric-val">{{ result.expected_revenue | inr }}</span>
-          </div>
-          {% endif %}
- 
-          {% if result.has_cost and result.expected_total_cost is not none %}
-          <div class="result-metric-card">
-            <span class="metric-title">🏷️ Expected Total Cost</span>
-            <span class="metric-val" style="color: #f59e0b;">
-              {{ result.expected_total_cost | inr }}
+
+          <div class="result-metric-card" style="text-align: left;">
+            <span class="metric-title">EXPECTED GROWTH</span>
+            <span class="metric-val" style="color: {% if result.pct_change >= 0 %}var(--success){% else %}var(--error){% endif %};">
+              {% if result.pct_change >= 0 %}+{% endif %}{{ result.pct_change }}%
             </span>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Percentage Rate</span>
           </div>
- 
-          <div class="result-metric-card">
-            <span class="metric-title">💵 Expected Net Profit</span>
-            <span class="metric-val" style="color: {% if result.expected_profit >= 0 %}var(--success){% else %}var(--error){% endif %};">
-              {{ result.expected_profit | inr }}
-            </span>
-          </div>
- 
-          <div class="result-metric-card">
-            <span class="metric-title">📉 Expected Profit Margin</span>
-            <span class="metric-val" style="color: {% if result.profit_margin >= 0 %}var(--success){% else %}var(--error){% endif %};">
-              {{ result.profit_margin }}%
-            </span>
-          </div>
-          {% endif %}
         </div>
- 
-        <div style="margin-top: 1.5rem; border-top: 1px solid var(--panel-border); padding-top: 1.5rem;">
-          <h3 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">🧠 Forecast Insight</h3>
-          <p style="margin: 0 0 1rem 0; color: var(--text-secondary); line-height: 1.6;">
-            {{ result.prediction_insight or result.change_text }}
-          </p>
-          {% if result.top_features %}
-          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-top:0.5rem;">
-            <span style="font-size:0.85rem; color:var(--text-secondary);">Key Model Drivers:</span>
-            {% for feat in result.top_features %}
-            <span class="tag" style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.3); color: #ddd6fe;">
-              {{ feat.feature | replace('_', ' ') | title }} ({{ (feat.importance * 100)|round(1) }}%)
-            </span>
-            {% endfor %}
-          </div>
-          {% endif %}
+      </div>
+
+      <!-- 2. AI FORECAST SUMMARY CARD -->
+      <div class="card ai-summary-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.12)); border: 1px solid rgba(96, 165, 250, 0.3);">
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+          <span style="font-size: 1.6rem;">🤖</span>
+          <h2 style="margin: 0; color: #60a5fa; font-size: 1.35rem;">AI FORECAST SUMMARY</h2>
         </div>
- 
-        {% if result.recommendations %}
-        <div class="result-suggestion" style="margin-top: 1.5rem;">
-          <strong>💡 Business Recommendations:</strong>
-          <ul style="margin: 0.5rem 0 0.5rem 0; padding-left: 1.2rem; color: var(--text-primary);">
-            {% for rec in result.recommendations %}
-            <li style="margin-bottom: 0.4rem;">{{ rec }}</li>
-            {% endfor %}
-          </ul>
-          <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: 0.5rem; font-style: italic;">
-            * Note: Recommendations are business suggestions based on statistical trends and do not guarantee future commercial outcomes.
+        <p style="font-size: 1.1rem; line-height: 1.7; color: var(--text-primary); margin: 0;">
+          {{ result.ai_forecast_summary }}
+        </p>
+      </div>
+
+      <!-- 3. Financial Forecast Cards (4 Cards) -->
+      <div style="max-width: 950px; margin: 0 auto 2.5rem auto;">
+        <h2 style="margin: 0 0 1rem 0; font-size: 1.15rem; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">
+          💰 FINANCIAL FORECAST PROJECTIONS
+        </h2>
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+          <!-- 1. Expected Revenue -->
+          <div class="card stat-card">
+            <h3>EXPECTED REVENUE</h3>
+            <p class="stat-main-value" style="color: #60a5fa;">
+              {% if result.has_revenue and result.expected_revenue is not none %}
+                {{ result.expected_revenue | inr }}
+              {% else %}
+                N/A
+              {% endif %}
+            </p>
+            <span class="stat-sub-value">Projected Next Month Gross Revenue</span>
+          </div>
+
+          <!-- 2. Expected Total Cost -->
+          <div class="card stat-card">
+            <h3>EXPECTED TOTAL COST</h3>
+            <p class="stat-main-value" style="color: #f59e0b;">
+              {% if result.has_cost and result.expected_total_cost is not none %}
+                {{ result.expected_total_cost | inr }}
+              {% else %}
+                N/A
+              {% endif %}
+            </p>
+            <span class="stat-sub-value">Materials, Mfg, Transport & Marketing</span>
+          </div>
+
+          <!-- 3. Expected Net Profit -->
+          <div class="card stat-card">
+            <h3>EXPECTED NET PROFIT</h3>
+            <p class="stat-main-value" style="color: {% if result.expected_profit is not none %}{% if result.expected_profit >= 0 %}var(--success){% else %}var(--error){% endif %}{% else %}var(--text-secondary){% endif %};">
+              {% if result.expected_profit is not none %}
+                {{ result.expected_profit | inr }}
+              {% else %}
+                N/A
+              {% endif %}
+            </p>
+            <span class="stat-sub-value">Estimated Next Month Net Income</span>
+          </div>
+
+          <!-- 4. Profit Margin -->
+          <div class="card stat-card">
+            <h3>PROFIT MARGIN</h3>
+            <p class="stat-main-value" style="color: {% if result.profit_margin is not none %}{% if result.profit_margin >= 0 %}var(--success){% else %}var(--error){% endif %}{% else %}var(--text-secondary){% endif %};">
+              {% if result.profit_margin is not none %}
+                {{ result.profit_margin }}%
+              {% else %}
+                N/A
+              {% endif %}
+            </p>
+            <span class="stat-sub-value">Estimated Return Ratio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Forecast Trend Visual Chart -->
+      <div class="card forecast-chart-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+          <h2 style="margin: 0;">SALES FORECAST TREND</h2>
+          <span class="tag" style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.3); color: #c084fc;">
+            Historical Sales ➔ Forecasted Next Month
           </span>
         </div>
-        {% endif %}
+        <div style="position: relative; height: 320px; width: 100%;">
+          <canvas id="forecastTrendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 5. WHY SALES ARE INCREASING OR DECREASING? -->
+      {% if result.why_reasons %}
+      <div class="card why-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem; background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(59, 130, 246, 0.05)); border: 1px solid rgba(139, 92, 246, 0.25);">
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.2rem;">
+          <span style="font-size: 1.6rem;">🔍</span>
+          <h2 style="margin: 0; color: #c084fc; font-size: 1.35rem;">WHY SALES ARE {% if result.sales_change >= 0 %}INCREASING{% else %}DECREASING{% endif %}?</h2>
+        </div>
+        <p class="section-desc" style="margin-bottom: 1.5rem;">Main contributing drivers identified from your active dataset patterns:</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          {% for reason in result.why_reasons %}
+          <div class="why-item" style="display: flex; align-items: flex-start; gap: 0.75rem; background: rgba(0, 0, 0, 0.2); padding: 0.95rem 1.2rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+            <span style="color: {% if result.sales_change >= 0 %}var(--success){% else %}#f59e0b{% endif %}; font-weight: bold; font-size: 1.1rem; flex-shrink: 0; margin-top: 1px;">✓</span>
+            <span style="color: var(--text-primary); font-size: 0.98rem; line-height: 1.5;">{{ reason }}</span>
+          </div>
+          {% endfor %}
+        </div>
       </div>
       {% endif %}
- 
-      <!-- Model Performance Section -->
+
+      <!-- 6. BUSINESS PERFORMANCE SUMMARY -->
+      {% if result.performance_summary %}
+      <div class="card performance-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem;">
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.2rem;">
+          <span style="font-size: 1.6rem;">📊</span>
+          <h2 style="margin: 0; color: var(--text-primary); font-size: 1.35rem;">BUSINESS PERFORMANCE SUMMARY</h2>
+        </div>
+        <p class="section-desc" style="margin-bottom: 1.5rem;">Historical trend directions computed across active monthly periods:</p>
+
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+          <!-- 1. Sales Trend Card -->
+          <div class="metric-card" style="align-items: flex-start; text-align: left; padding: 1.25rem;">
+            <span class="metric-val-title">Sales Trend</span>
+            <span class="trend-badge {% if result.performance_summary.sales_trend == 'Increasing' %}increasing{% elif result.performance_summary.sales_trend == 'Decreasing' %}decreasing{% else %}stable{% endif %}">
+              {% if result.performance_summary.sales_trend == 'Increasing' %}↑ Increasing{% elif result.performance_summary.sales_trend == 'Decreasing' %}↓ Decreasing{% else %}→ Stable{% endif %}
+            </span>
+            {% if result.performance_summary.sales_trend_reason %}
+            <div style="margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem; width: 100%;">
+              <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">WHY?</span>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                {{ result.performance_summary.sales_trend_reason }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- 2. Revenue Trend Card -->
+          <div class="metric-card" style="align-items: flex-start; text-align: left; padding: 1.25rem;">
+            <span class="metric-val-title">Revenue Trend</span>
+            <span class="trend-badge {% if result.performance_summary.revenue_trend == 'Increasing' %}increasing{% elif result.performance_summary.revenue_trend == 'Decreasing' %}decreasing{% else %}stable{% endif %}">
+              {% if result.performance_summary.revenue_trend == 'Increasing' %}↑ Increasing{% elif result.performance_summary.revenue_trend == 'Decreasing' %}↓ Decreasing{% else %}→ Stable{% endif %}
+            </span>
+            {% if result.performance_summary.revenue_trend_reason %}
+            <div style="margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem; width: 100%;">
+              <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">WHY?</span>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                {{ result.performance_summary.revenue_trend_reason }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- 3. Profit Trend Card -->
+          <div class="metric-card" style="align-items: flex-start; text-align: left; padding: 1.25rem;">
+            <span class="metric-val-title">Profit Trend</span>
+            <span class="trend-badge {% if result.performance_summary.profit_trend == 'Increasing' %}increasing{% elif result.performance_summary.profit_trend == 'Decreasing' %}decreasing{% else %}stable{% endif %}">
+              {% if result.performance_summary.profit_trend == 'Increasing' %}↑ Increasing{% elif result.performance_summary.profit_trend == 'Decreasing' %}↓ Decreasing{% else %}→ Stable{% endif %}
+            </span>
+            {% if result.performance_summary.profit_trend_reason %}
+            <div style="margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem; width: 100%;">
+              <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">WHY?</span>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                {{ result.performance_summary.profit_trend_reason }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- 4. Marketing Trend Card -->
+          <div class="metric-card" style="align-items: flex-start; text-align: left; padding: 1.25rem;">
+            <span class="metric-val-title">Marketing Trend</span>
+            <span class="trend-badge {% if result.performance_summary.marketing_trend == 'Increasing' %}increasing{% elif result.performance_summary.marketing_trend == 'Decreasing' %}decreasing{% else %}stable{% endif %}">
+              {% if result.performance_summary.marketing_trend == 'Increasing' %}↑ Increasing{% elif result.performance_summary.marketing_trend == 'Decreasing' %}↓ Decreasing{% else %}→ Stable{% endif %}
+            </span>
+            {% if result.performance_summary.marketing_trend_reason %}
+            <div style="margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem; width: 100%;">
+              <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">WHY?</span>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                {{ result.performance_summary.marketing_trend_reason }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- 5. Cost Trend Card -->
+          <div class="metric-card" style="align-items: flex-start; text-align: left; padding: 1.25rem;">
+            <span class="metric-val-title">Cost Trend</span>
+            <span class="trend-badge {% if result.performance_summary.cost_trend == 'Decreasing' %}increasing{% elif result.performance_summary.cost_trend == 'Increasing' %}decreasing{% else %}stable{% endif %}">
+              {% if result.performance_summary.cost_trend == 'Increasing' %}↑ Increasing{% elif result.performance_summary.cost_trend == 'Decreasing' %}↓ Decreasing{% else %}→ Stable{% endif %}
+            </span>
+            {% if result.performance_summary.cost_trend_reason %}
+            <div style="margin-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem; width: 100%;">
+              <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">WHY?</span>
+              <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                {{ result.performance_summary.cost_trend_reason }}
+              </p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 7. KEY FORECAST INSIGHTS (5 Cards Grid) -->
+      {% if result.key_insights %}
+      <div style="max-width: 950px; margin: 0 auto 2.5rem auto;">
+        <h2 style="margin: 0 0 1rem 0; font-size: 1.15rem; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">
+          🧠 KEY FORECAST INSIGHTS
+        </h2>
+
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+          {% for insight in result.key_insights %}
+          <div class="card insight-card" style="padding: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem;">
+              <span style="font-size: 1.4rem;">{{ insight.icon }}</span>
+              <h3 style="margin: 0; color: #60a5fa; font-size: 1.05rem; text-transform: none;">{{ insight.title }}</h3>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+              {{ insight.desc }}
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 8. AI BUSINESS RECOMMENDATIONS -->
+      {% if result.recommendations %}
+      <div class="card recommendation-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.05)); border-left: 4px solid var(--success);">
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.2rem;">
+          <span style="font-size: 1.6rem;">💡</span>
+          <h2 style="margin: 0; color: var(--success); font-size: 1.35rem;">AI BUSINESS RECOMMENDATIONS</h2>
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-primary); line-height: 1.7; font-size: 1rem;">
+          {% for rec in result.recommendations %}
+          <li style="margin-bottom: 0.6rem;">{{ rec }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- 9. FINAL FABRIKA AI BUSINESS SUMMARY -->
+      {% if result.final_ai_summary %}
+      <div class="card final-summary-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2.5rem; background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(59, 130, 246, 0.15)); border: 1px solid rgba(96, 165, 250, 0.35); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);">
+        <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 1rem;">
+          <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">✦</div>
+          <div>
+            <h2 style="margin: 0; color: #ffffff; font-size: 1.4rem;">FABRIKA AI Business Summary</h2>
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">Executive decision-making overview for business owners</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+          <div>
+            <h4 style="margin: 0 0 0.3rem 0; color: #60a5fa; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em;">1. What is expected next month?</h4>
+            <p style="margin: 0; color: var(--text-primary); font-size: 1rem; line-height: 1.6;">{{ result.final_ai_summary.expected }}</p>
+          </div>
+
+          <div>
+            <h4 style="margin: 0 0 0.3rem 0; color: #c084fc; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em;">2. Why is it expected?</h4>
+            <p style="margin: 0; color: var(--text-primary); font-size: 1rem; line-height: 1.6;">{{ result.final_ai_summary.why }}</p>
+          </div>
+
+          <div>
+            <h4 style="margin: 0 0 0.3rem 0; color: #38bdf8; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em;">3. What are the major factors?</h4>
+            <p style="margin: 0; color: var(--text-primary); font-size: 1rem; line-height: 1.6;">{{ result.final_ai_summary.major_factors }}</p>
+          </div>
+
+          <div>
+            <h4 style="margin: 0 0 0.3rem 0; color: var(--success); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em;">4. Recommended next steps for the business</h4>
+            <p style="margin: 0; color: var(--text-primary); font-size: 1rem; line-height: 1.6;">{{ result.final_ai_summary.action }}</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- 10. Model Performance Section -->
       {% if model_metrics %}
-      <div class="card model-performance-card" style="max-width: 900px; margin: 2rem auto 0 auto;">
-        <h2>⚙️ Model Performance & Accuracy</h2>
-        <p class="section-desc">
-          These statistics evaluate validation accuracy on chronological historical holdouts.
-        </p>
+      <div class="card model-performance-card" style="max-width: 950px; margin: 0 auto 2.5rem auto; padding: 2rem;">
+        <h2 style="margin: 0 0 0.5rem 0; color: #c084fc;">MODEL PERFORMANCE</h2>
+        <p class="section-desc">Accuracy evaluation metrics on historical dataset validation holdouts.</p>
         
         <div class="metrics-grid">
-          <div class="metric-card">
-            <span class="metric-val-title">Best Model Name</span>
+          <!-- Best Model -->
+          <div class="metric-card tooltip-trigger">
+            <span class="metric-val-title">Best Model</span>
             <span class="metric-val-text" style="color: #60a5fa;">{{ model_metrics.model_name }}</span>
-            <p class="metric-desc">Algorithm that best captures sales patterns in your dataset.</p>
+            <p class="metric-desc">Algorithm with highest evaluation score.</p>
+            <div class="tooltip-box">Best algorithm chosen across multiple regression models.</div>
           </div>
           
-          <div class="metric-card">
+          <!-- R2 Score -->
+          <div class="metric-card tooltip-trigger">
             <span class="metric-val-title">R² Score</span>
             <span class="metric-val-text" style="color: #c084fc;">{{ model_metrics.r2_score }}</span>
-            <p class="metric-desc">Shows how well the model explains sales patterns (confidence level).</p>
+            <p class="metric-desc">How well the model explains sales patterns.</p>
+            <div class="tooltip-box">R² Score evaluates proportion of variance in sales explained by model features.</div>
           </div>
           
-          <div class="metric-card">
+          <!-- MAE -->
+          <div class="metric-card tooltip-trigger">
             <span class="metric-val-title">MAE (Units)</span>
             <span class="metric-val-text" style="color: #8b5cf6;">{{ model_metrics.mae | format_num }}</span>
-            <p class="metric-desc">Mean Absolute Error shows the average prediction error.</p>
+            <p class="metric-desc">Average prediction error.</p>
+            <div class="tooltip-box">MAE shows the average absolute difference between predicted and actual sales.</div>
           </div>
           
-          <div class="metric-card">
+          <!-- RMSE -->
+          <div class="metric-card tooltip-trigger">
             <span class="metric-val-title">RMSE (Units)</span>
             <span class="metric-val-text" style="color: #3b82f6;">{{ model_metrics.rmse | format_num }}</span>
-            <p class="metric-desc">Root Mean Squared Error shows prediction error while giving more weight to larger errors.</p>
+            <p class="metric-desc">Prediction error with greater weight on larger errors.</p>
+            <div class="tooltip-box">RMSE gives higher weight to larger forecast deviations.</div>
           </div>
         </div>
       </div>
       {% endif %}
     </div>
+
+    <!-- Script for Forecast Trend Chart -->
+    <script>
+      {% if result and result.historical_trend and result.historical_trend['labels'] %}
+      window.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('forecastTrendChart').getContext('2d');
+        const histLabels = {{ result.historical_trend['labels'] | tojson }};
+        const histValues = {{ result.historical_trend['values'] | tojson }};
+        const predictedVal = {{ result.predicted_sales }};
+
+        const labels = [...histLabels, 'Forecast (Next Month)'];
+        const values = [...histValues, predictedVal];
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+        gradient.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+        gradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Sales Volume (Units)',
+              data: values,
+              borderColor: '#8b5cf6',
+              backgroundColor: gradient,
+              borderWidth: 3,
+              tension: 0.3,
+              fill: true,
+              pointBackgroundColor: labels.map((l, i) => i === labels.length - 1 ? '#38bdf8' : '#8b5cf6'),
+              pointRadius: labels.map((l, i) => i === labels.length - 1 ? 7 : 4),
+              pointHoverRadius: 9,
+              segment: {
+                borderDash: ctx => ctx.p1DataIndex === labels.length - 1 ? [6, 6] : undefined,
+                borderColor: ctx => ctx.p1DataIndex === labels.length - 1 ? '#38bdf8' : '#8b5cf6'
+              }
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const idx = context.dataIndex;
+                    if (idx === labels.length - 1) {
+                      return `Predicted Forecast: ${context.parsed.y.toLocaleString()} Units`;
+                    }
+                    return `Historical Sales: ${context.parsed.y.toLocaleString()} Units`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+              y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#9ca3af' } }
+            }
+          }
+        });
+      });
+      {% endif %}
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
   </body>
 </html>

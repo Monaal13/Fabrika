@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Model Training - FABRIKA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <h3 id="loading-title" style="margin: 0 0 0.5rem 0; color: var(--text-primary);">🤖 TRAINING MACHINE LEARNING MODEL</h3>
+        <p id="loading-text" style="color: var(--text-secondary); margin: 0 0 0.4rem 0;">Analyzing historical sales patterns...</p>
+        <span style="font-size: 0.85rem; color: #94a3b8;">Please wait while the model learns from your dataset.</span>
+      </div>
+    </div>
+
+    <!-- Sticky Header & Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-container">
+        <a href="/dashboard" class="brand-link">
+          <div class="brand-logo-icon">
+            <svg width="36" height="36" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="34" height="34" rx="9" fill="url(#brand_grad_bg)"/>
+              <path d="M9 24L15 17L19 21L25 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="25" cy="11" r="2.5" fill="#38bdf8"/>
+              <circle cx="9" cy="24" r="2" fill="white"/>
+              <circle cx="15" cy="17" r="2" fill="white"/>
+              <circle cx="19" cy="21" r="2" fill="white"/>
+              <path d="M23 7L24.2 9.8L27 11L24.2 12.2L23 15L21.8 12.2L19 11L21.8 9.8L23 7Z" fill="url(#sparkle_grad)" opacity="0.95"/>
+              <defs>
+                <linearGradient id="brand_grad_bg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3b82f6"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="sparkle_grad" x1="19" y1="7" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-group">
+            <span class="brand-title">FABRIKA</span>
+            <span class="brand-subtitle">AI SALES PREDICTION</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="top-nav" id="top-nav">
+          <a href="/dashboard" class="nav-item" data-nav="dashboard">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/upload" class="nav-item" data-nav="upload">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Dataset</span>
+          </a>
+          <a href="/train" class="nav-item active" data-nav="training">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Model Training</span>
+          </a>
+          <a href="/predict" class="nav-item" data-nav="predict">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Next Month Forecast</span>
+          </a>
+          <a href="/analytics" class="nav-item" data-nav="analytics">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="/about" class="nav-item" data-nav="about">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Hero Section -->
+      <div class="hero">
+        <div class="hero-badge">⚙️ Machine Learning</div>
+        <h1>MODEL TRAINING & PIPELINE</h1>
+        <p>Train and evaluate regression models on your active dataset to generate accurate time-series forecasts.</p>
+      </div>
+
+      <!-- Alert Messages -->
+      {% if error_msg %}
+      <div class="alert alert-error">
+        <strong>⚠️ Error:</strong> {{ error_msg }}
+      </div>
+      {% endif %}
+
+      {% if train_success %}
+      <div class="alert alert-success">
+        <strong>✓ MODEL TRAINING COMPLETE:</strong> The machine learning model has been trained and evaluated successfully!
+      </div>
+      {% endif %}
+
+      <!-- Visual ML Process Workflow Pipeline -->
+      <div class="card workflow-pipeline-card" style="max-width: 1000px; margin: 0 auto 2.5rem auto; padding: 2.5rem;">
+        <h2 style="margin: 0 0 0.5rem 0; text-align: center;">MACHINE LEARNING WORKFLOW</h2>
+        <p class="section-desc" style="text-align: center; margin-bottom: 2rem;">Automated pipeline from CSV ingestion to forecast generation</p>
+
+        <div class="ml-pipeline-steps">
+          <div class="pipeline-step active">
+            <div class="pipeline-icon">📁</div>
+            <div class="pipeline-title">CSV DATASET</div>
+            <div class="pipeline-desc">Active File</div>
+          </div>
+          <div class="pipeline-connector">➔</div>
+
+          <div class="pipeline-step active">
+            <div class="pipeline-icon">🧹</div>
+            <div class="pipeline-title">DATA PREPROCESSING</div>
+            <div class="pipeline-desc">Cleaning & Lags</div>
+          </div>
+          <div class="pipeline-connector">➔</div>
+
+          <div class="pipeline-step {% if model_trained %}active{% endif %}">
+            <div class="pipeline-icon">🤖</div>
+            <div class="pipeline-title">MODEL TRAINING</div>
+            <div class="pipeline-desc">3 Regressors</div>
+          </div>
+          <div class="pipeline-connector">➔</div>
+
+          <div class="pipeline-step {% if model_trained %}active{% endif %}">
+            <div class="pipeline-icon">📊</div>
+            <div class="pipeline-title">MODEL EVALUATION</div>
+            <div class="pipeline-desc">R², MAE, RMSE</div>
+          </div>
+          <div class="pipeline-connector">➔</div>
+
+          <div class="pipeline-step {% if model_trained %}active{% endif %}">
+            <div class="pipeline-icon">🏆</div>
+            <div class="pipeline-title">BEST MODEL SELECTED</div>
+            <div class="pipeline-desc">Optimal Algorithm</div>
+          </div>
+          <div class="pipeline-connector">➔</div>
+
+          <div class="pipeline-step {% if model_trained %}completed{% endif %}">
+            <div class="pipeline-icon">⚡</div>
+            <div class="pipeline-title">FORECAST READY</div>
+            <div class="pipeline-desc">Next Month Sales</div>
+          </div>
+        </div>
+
+        <!-- Train Action Control -->
+        <div style="margin-top: 2.5rem; text-align: center;">
+          <div class="dataset-pill" style="margin-bottom: 1.5rem;">
+            <span class="pill-dot green"></span>
+            <strong>Active Dataset:</strong> {{ active_dataset_name }} ({{ num_rows | format_num }} records)
+          </div>
+
+          <form action="/train-model" method="post" id="train-form" style="max-width: 450px; margin: 0 auto;">
+            <button type="submit" id="train-btn" class="btn btn-success btn-large glowing">
+              🤖 Train Machine Learning Model
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Model Performance Section -->
+      {% if model_trained and metrics %}
+      <div class="card model-performance-card" style="max-width: 1000px; margin: 0 auto 2.5rem auto; padding: 2.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--panel-border); padding-bottom: 1rem;">
+          <div>
+            <span class="tag" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0; margin-bottom: 0.5rem; display: inline-block;">
+              ✓ MODEL TRAINING COMPLETE
+            </span>
+            <h2 style="margin: 0;">MODEL PERFORMANCE</h2>
+          </div>
+          <a href="/predict" class="btn btn-primary" style="text-decoration: none;">
+            📈 Generate Next Month Forecast
+          </a>
+        </div>
+
+        <div class="metrics-grid">
+          <!-- Best Model Card -->
+          <div class="metric-card tooltip-trigger">
+            <span class="metric-val-title">Best Model</span>
+            <span class="metric-val-text" style="color: #60a5fa; font-size: 1.6rem;">{{ metrics.model_name }}</span>
+            <p class="metric-desc">Algorithm with highest accuracy on historical validation holdouts.</p>
+            <div class="tooltip-box">Selected automatically out of Linear Regression, Random Forest, and Gradient Boosting.</div>
+          </div>
+
+          <!-- R2 Score Card -->
+          <div class="metric-card tooltip-trigger">
+            <span class="metric-val-title">R² Score</span>
+            <span class="metric-val-text" style="color: #c084fc; font-size: 1.8rem;">{{ metrics.r2_score }}</span>
+            <p class="metric-desc">How well the model explains sales patterns.</p>
+            <div class="tooltip-box">R² Score evaluates proportion of variance in next month sales explained by model features.</div>
+          </div>
+
+          <!-- MAE Card -->
+          <div class="metric-card tooltip-trigger">
+            <span class="metric-val-title">MAE (Mean Absolute Error)</span>
+            <span class="metric-val-text" style="color: #8b5cf6; font-size: 1.8rem;">{{ metrics.mae | format_num }}</span>
+            <p class="metric-desc">Average prediction error.</p>
+            <div class="tooltip-box">Mean Absolute Error shows average magnitude of errors in sales unit predictions.</div>
+          </div>
+
+          <!-- RMSE Card -->
+          <div class="metric-card tooltip-trigger">
+            <span class="metric-val-title">RMSE (Root Mean Squared Error)</span>
+            <span class="metric-val-text" style="color: #3b82f6; font-size: 1.8rem;">{{ metrics.rmse | format_num }}</span>
+            <p class="metric-desc">Prediction error with greater weight on larger errors.</p>
+            <div class="tooltip-box">RMSE penalizes larger forecast deviations more heavily to ensure model stability.</div>
+          </div>
+        </div>
+
+        <!-- Action CTA -->
+        <div style="text-align: center; margin-top: 2rem;">
+          <a href="/predict" class="btn btn-primary btn-large glowing" style="max-width: 450px; margin: 0 auto; text-decoration: none;">
+            ⚡ Generate Next Month Sales Forecast
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+      const trainForm = document.getElementById('train-form');
+      if (trainForm) {
+        trainForm.addEventListener('submit', function() {
+          const overlay = document.getElementById('loading-overlay');
+          overlay.style.display = 'flex';
+          document.getElementById('train-btn').disabled = true;
+        });
+      }
+    </script>
+  </body>
+</html>

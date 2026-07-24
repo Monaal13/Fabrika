@@ -22,6 +22,12 @@ app = Flask(
 )
 app.secret_key = 'fabrika-secret-key-for-upload'
 
+if not MODEL_PATH.exists() and DATASET_PATH.exists():
+    try:
+        train_and_evaluate()
+    except Exception as e:
+        print(f"Startup model training notice: {e}")
+
 
 @app.template_filter('inr')
 def inr_filter(number):
@@ -159,10 +165,74 @@ def dashboard():
     )
 
 
+@app.route('/upload')
+@app.route('/upload-dataset')
+def upload():
+    df = load_dataset()
+    num_rows = len(df)
+    num_cols = len(df.columns)
+    col_names = list(df.columns)
+    first_five = df.head(10).to_dict(orient='records')
+    
+    upload_success = request.args.get('upload_success') == 'true'
+    error_msg = request.args.get('error_msg')
+    
+    meta = load_dataset_metadata()
+    active_dataset_name = meta.get('original_filename', 'dataset.csv')
+    model_trained = MODEL_PATH.exists()
+
+    return render_template(
+        'upload.html',
+        num_rows=num_rows,
+        num_cols=num_cols,
+        col_names=col_names,
+        first_five=first_five,
+        upload_success=upload_success,
+        error_msg=error_msg,
+        active_dataset_name=active_dataset_name,
+        model_trained=model_trained
+    )
+
+
+@app.route('/train')
+@app.route('/model-training')
+def train():
+    df = load_dataset()
+    num_rows = len(df)
+    num_cols = len(df.columns)
+    
+    train_success = request.args.get('train_success') == 'true'
+    error_msg = request.args.get('error_msg')
+    
+    meta = load_dataset_metadata()
+    active_dataset_name = meta.get('original_filename', 'dataset.csv')
+    
+    metrics = None
+    model_trained = MODEL_PATH.exists()
+    if model_trained:
+        try:
+            import joblib
+            model_data = joblib.load(MODEL_PATH)
+            metrics = model_data.get('metrics')
+        except Exception:
+            metrics = None
+
+    return render_template(
+        'train.html',
+        num_rows=num_rows,
+        num_cols=num_cols,
+        train_success=train_success,
+        error_msg=error_msg,
+        metrics=metrics,
+        model_trained=model_trained,
+        active_dataset_name=active_dataset_name
+    )
+
+
 @app.route('/upload-csv', methods=['GET', 'POST'])
 def upload_csv():
     if request.method == 'GET':
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('upload'))
     if 'csv_file' not in request.files:
         return redirect(url_for('dashboard', error_msg='No file part'))
         
@@ -257,4 +327,5 @@ def about():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)

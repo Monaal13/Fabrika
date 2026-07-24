@@ -15,70 +15,141 @@
       </div>
     </div>
 
-    <div class="container">
-      <nav class="top-nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/predict">Next Month Forecast</a>
-        <a href="/analytics">Analytics</a>
-        <a href="/about">About Project</a>
-      </nav>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
 
+    <!-- Sticky Header & Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-container">
+        <a href="/dashboard" class="brand-link">
+          <div class="brand-logo-icon">
+            <svg width="36" height="36" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="34" height="34" rx="9" fill="url(#brand_grad_bg)"/>
+              <path d="M9 24L15 17L19 21L25 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="25" cy="11" r="2.5" fill="#38bdf8"/>
+              <circle cx="9" cy="24" r="2" fill="white"/>
+              <circle cx="15" cy="17" r="2" fill="white"/>
+              <circle cx="19" cy="21" r="2" fill="white"/>
+              <path d="M23 7L24.2 9.8L27 11L24.2 12.2L23 15L21.8 12.2L19 11L21.8 9.8L23 7Z" fill="url(#sparkle_grad)" opacity="0.95"/>
+              <defs>
+                <linearGradient id="brand_grad_bg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#3b82f6"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="sparkle_grad" x1="19" y1="7" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text-group">
+            <span class="brand-title">FABRIKA</span>
+            <span class="brand-subtitle">AI SALES PREDICTION</span>
+          </div>
+        </a>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+
+        <nav class="top-nav" id="top-nav">
+          <a href="/dashboard" class="nav-item active" data-nav="dashboard">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="/upload" class="nav-item" data-nav="upload">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Dataset</span>
+          </a>
+          <a href="/train" class="nav-item" data-nav="training">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Model Training</span>
+          </a>
+          <a href="/predict" class="nav-item" data-nav="predict">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Next Month Forecast</span>
+          </a>
+          <a href="/analytics" class="nav-item" data-nav="analytics">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="/about" class="nav-item" data-nav="about">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Hero Section -->
       <div class="hero">
-        <h1>Dashboard</h1>
-        <p>Overview of key business numbers for garment operations.</p>
+        <div class="hero-badge">✦ Intelligence Dashboard</div>
+        <h1>WELCOME TO FABRIKA</h1>
+        <h2 style="font-size: 1.5rem; color: #a855f7; margin: -0.5rem 0 1rem 0; font-weight: 600;">AI-Powered Sales Prediction</h2>
+        <p>"Turn historical sales data into smarter next-month business decisions."</p>
+        <div class="hero-actions">
+          <a href="/upload" class="btn btn-primary">📤 Upload New Dataset</a>
+          <a href="/predict" class="btn btn-success">📈 View Next Month Forecast</a>
+        </div>
       </div>
 
       <!-- Alert Messages -->
       {% if error_msg %}
       <div class="alert alert-error">
-        <strong>⚠️ Error:</strong> {{ error_msg }}
+        <strong>⚠️ System Error:</strong> {{ error_msg }}
       </div>
       {% endif %}
 
       {% if upload_success %}
       <div class="alert alert-success">
-        <strong>✅ Success:</strong> CSV Dataset uploaded and validated successfully! Model auto-training complete.
+        <strong>✓ Success:</strong> CSV Dataset uploaded and validated successfully! Model auto-training complete.
       </div>
       {% endif %}
 
       {% if train_success and metrics %}
       <div class="alert alert-metrics">
         <h3>🎉 Model Trained Successfully!</h3>
-        <p>The model was trained on the uploaded dataset using <strong>{{ metrics.model_name }}</strong>.</p>
+        <p>The forecasting engine was trained on your dataset using <strong>{{ metrics.model_name }}</strong>.</p>
         <div class="metrics-grid">
-          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.2);">
             <span class="metric-val-title">R² Score</span>
             <span class="metric-val-text">{{ metrics.r2_score }}</span>
             <p class="metric-desc">Shows how well the model explains sales patterns.</p>
           </div>
-          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.2);">
             <span class="metric-val-title">Mean Absolute Error (MAE)</span>
             <span class="metric-val-text">{{ metrics.mae | format_num }}</span>
-            <p class="metric-desc">Shows the average prediction error.</p>
+            <p class="metric-desc">Average prediction error magnitude.</p>
           </div>
-          <div class="metric-card" style="background: rgba(0, 0, 0, 0.15);">
+          <div class="metric-card" style="background: rgba(0, 0, 0, 0.2);">
             <span class="metric-val-title">Root Mean Squared Error (RMSE)</span>
             <span class="metric-val-text">{{ metrics.rmse | format_num }}</span>
-            <p class="metric-desc">Shows prediction error giving more weight to larger errors.</p>
+            <p class="metric-desc">Prediction error giving greater weight to larger errors.</p>
           </div>
         </div>
       </div>
       {% endif %}
 
-      <!-- 5. Statistics Cards Grid -->
+      <!-- Live Statistic Cards Grid -->
       <div class="stats-grid">
+        <!-- 1. Active Dataset -->
         <div class="card stat-card">
-          <h3>Active Dataset</h3>
+          <h3>ACTIVE DATASET</h3>
           <p class="stat-main-value" style="font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ active_dataset_name }}">
             {{ active_dataset_name }}
           </p>
           <span class="stat-sub-value">{{ num_rows | format_num }} Rows | {{ num_cols }} Columns</span>
         </div>
         
+        <!-- 2. Model Status -->
         <div class="card stat-card">
-          <h3>Model Status</h3>
+          <h3>MODEL STATUS</h3>
           <p class="stat-main-value" style="color: {% if model_trained %}var(--success){% else %}var(--warning){% endif %};">
-            {{ "Trained" if model_trained else "Pending" }}
+            {{ "Ready" if model_trained else "Not Trained" }}
           </p>
           <span class="stat-sub-value">
             {% if model_trained and metrics %}
@@ -89,8 +160,9 @@
           </span>
         </div>
         
+        <!-- 3. Latest Sales -->
         <div class="card stat-card">
-          <h3>Latest Sales</h3>
+          <h3>LATEST SALES</h3>
           <p class="stat-main-value">
             {% if model_trained and forecast_results and forecast_results.previous_month_sales is defined %}
               {{ forecast_results.previous_month_sales | format_num }} Units
@@ -98,23 +170,25 @@
               N/A
             {% endif %}
           </p>
-          <span class="stat-sub-value">Latest Month Sales Volume</span>
+          <span class="stat-sub-value">Latest Historical Month Volume</span>
         </div>
         
+        <!-- 4. Next Month Forecast -->
         <div class="card stat-card">
-          <h3>Next Month Forecast</h3>
-          <p class="stat-main-value" style="color: var(--primary);">
+          <h3>NEXT MONTH FORECAST</h3>
+          <p class="stat-main-value" style="color: #c084fc;">
             {% if model_trained and forecast_results and forecast_results.predicted_sales is defined %}
               {{ forecast_results.predicted_sales | format_num }} Units
             {% else %}
               N/A
             {% endif %}
           </p>
-          <span class="stat-sub-value">Quick Forecast Summary</span>
+          <span class="stat-sub-value">Predicted Next Month Sales</span>
         </div>
         
+        <!-- 5. Expected Profit -->
         <div class="card stat-card">
-          <h3>Expected Profit</h3>
+          <h3>EXPECTED PROFIT</h3>
           <p class="stat-main-value" style="color: {% if model_trained and forecast_results and forecast_results.expected_profit is not none %}{% if forecast_results.expected_profit >= 0 %}var(--success){% else %}var(--error){% endif %}{% else %}var(--text-secondary){% endif %};">
             {% if model_trained and forecast_results and forecast_results.expected_profit is not none %}
               {{ forecast_results.expected_profit | inr }}
@@ -122,37 +196,45 @@
               N/A
             {% endif %}
           </p>
-          <span class="stat-sub-value">Predicted Next Month Profit</span>
+          <span class="stat-sub-value">Predicted Next Month Net Profit</span>
         </div>
       </div>
 
-      <div style="text-align: center; margin-bottom: 2rem;">
-        <a href="/predict" class="btn btn-primary btn-large glowing" style="max-width: 400px; margin: 0 auto; text-decoration: none;">
+      <!-- Main Forecast Banner CTA -->
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <a href="/predict" class="btn btn-primary btn-large glowing" style="max-width: 480px; margin: 0 auto; text-decoration: none;">
           ⚡ View Next Month Sales Forecast Results
         </a>
       </div>
 
+      <!-- Quick Action Sections -->
       <div class="dashboard-sections">
-        <!-- Upload Card -->
+        <!-- Quick Upload Card -->
         <div class="card upload-section">
-          <h2>Upload CSV Dataset</h2>
-          <p class="section-desc">Select and upload a custom garment sales CSV dataset to train the forecasting model.</p>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2>Upload Dataset</h2>
+            <a href="/upload" style="color: var(--primary); font-size: 0.85rem; text-decoration: none;">Full Upload Page ➔</a>
+          </div>
+          <p class="section-desc">Select and upload a custom garment sales CSV dataset to train the model.</p>
           <form action="/upload-csv" method="post" enctype="multipart/form-data">
             <div class="file-drop-zone">
-              <input type="file" name="csv_file" id="csv_file" accept=".csv" required onchange="document.getElementById('file-text-prompt').textContent = this.files[0] ? this.files[0].name : 'Choose CSV file or drag here'" />
-              <label for="csv_file" class="file-label">
+              <input type="file" name="csv_file" id="dash_csv_file" accept=".csv" required onchange="document.getElementById('dash-file-prompt').textContent = this.files[0] ? this.files[0].name : 'Choose CSV file or drag here'" />
+              <label for="dash_csv_file" class="file-label">
                 <span class="file-icon">📁</span>
-                <span class="file-text" id="file-text-prompt">Choose CSV file or drag here</span>
+                <span class="file-text" id="dash-file-prompt">Choose CSV file or drag here</span>
               </label>
             </div>
             <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Upload & Auto-Train</button>
           </form>
         </div>
 
-        <!-- Train Model Card -->
+        <!-- Quick Model Training Card -->
         <div class="card train-section">
-          <h2>Model Training</h2>
-          <p class="section-desc">Train the machine learning forecasting models on the active dataset.</p>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2>Model Training</h2>
+            <a href="/train" style="color: var(--success); font-size: 0.85rem; text-decoration: none;">View Pipeline ➔</a>
+          </div>
+          <p class="section-desc">Train machine learning forecasting models on the active dataset.</p>
           <div class="train-control">
             <div class="dataset-pill">
               <span class="pill-dot green"></span>
@@ -160,7 +242,7 @@
             </div>
             <form action="/train-model" method="post">
               <button type="submit" class="btn btn-success btn-large">
-                ⚙️ Train Model Manually
+                🤖 Train Model Manually
               </button>
             </form>
           </div>
@@ -170,7 +252,7 @@
       <!-- Dataset Preview Table -->
       <div class="card preview-section">
         <h2>Active Dataset Preview</h2>
-        <p class="section-desc">Showing the schema and first 5 rows of the active dataset.</p>
+        <p class="section-desc">Showing the schema and first rows of the active dataset.</p>
         
         <div class="schema-tags">
           <strong>Columns:</strong>
@@ -202,27 +284,6 @@
       </div>
     </div>
 
-    <script>
-      // Show loading overlay on form submissions
-      const uploadForm = document.querySelector('form[action="/upload-csv"]');
-      if (uploadForm) {
-        uploadForm.addEventListener('submit', function() {
-          const overlay = document.getElementById('loading-overlay');
-          const text = document.getElementById('loading-text');
-          text.textContent = 'Training Machine Learning Model...';
-          overlay.style.display = 'flex';
-        });
-      }
-
-      const trainForm = document.querySelector('form[action="/train-model"]');
-      if (trainForm) {
-        trainForm.addEventListener('submit', function() {
-          const overlay = document.getElementById('loading-overlay');
-          const text = document.getElementById('loading-text');
-          text.textContent = 'Training Machine Learning Model...';
-          overlay.style.display = 'flex';
-        });
-      }
-    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
   </body>
 </html>
